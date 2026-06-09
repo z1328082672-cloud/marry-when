@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你什么时候结婚？</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a18;
+    --ink-soft: #5a5a55;
+    --ink-ghost: #a0a09a;
+    --paper: #f7f4ee;
+    --paper-warm: #ede9e0;
+    --paper-card: #ffffff;
+    --seal: #c94040;
+    --seal-light: #f2dada;
+    --gold: #b8922a;
+    --gold-light: #f5ecd4;
+    --teal: #2a7a6b;
+    --teal-light: #d4eeea;
+    --border: rgba(26,26,24,0.12);
+    --border-strong: rgba(26,26,24,0.25);
+    --radius: 12px;
+    --radius-sm: 6px;
+  }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 48px 20px 80px;
+  }
+  .container {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* ── Screen switching ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ─────────── COVER ─────────── */
+  .cover-seal {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--seal);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 2px;
+    font-weight: 700;
+    box-shadow: 0 2px 16px rgba(201,64,64,0.25);
+  }
+  .cover-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(28px, 7vw, 42px);
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink);
+    letter-spacing: 1px;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .cover-title span {
+    color: var(--seal);
+  }
+  .cover-sub {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+  .cover-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+  .cover-meta-item {
+    text-align: center;
+  }
+  .cover-meta-num {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    display: block;
+  }
+  .cover-meta-label {
+    font-size: 12px;
+    color: var(--ink-ghost);
+  }
+  .cover-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--border);
+    align-self: center;
+  }
+  .btn-start {
+    display: block;
+    width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-start:hover { opacity: 0.88; }
+  .btn-start:active { transform: scale(0.98); }
+  .cover-fine {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-ghost);
+    margin-top: 16px;
+  }
+
+  /* ─────────── QUIZ ─────────── */
+  .q-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .q-count {
+    font-size: 13px;
+    color: var(--ink-ghost);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-track {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--seal);
+    border-radius: 2px;
+    transition: width 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  .q-category {
+    font-size: 11px;
+    color: var(--ink-ghost);
+    background: var(--paper-warm);
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  .q-body {
+    margin-bottom: 28px;
+  }
+  .q-text {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.45;
+    margin-bottom: 6px;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .q-hint {
+    font-size: 13px;
+    color: var(--ink-ghost);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 28px;
+  }
+  .opt {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink);
+    font-family: inherit;
+    line-height: 1.45;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    position: relative;
+  }
+  .opt:hover {
+    border-color: var(--border-strong);
+    background: var(--paper-warm);
+  }
+  .opt:active { transform: scale(0.99); }
+  .opt.selected {
+    border-color: var(--seal);
+    background: var(--seal-light);
+    color: var(--ink);
+  }
+  .opt.selected::after {
+    content: '✓';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--seal);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .q-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-nav {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px 22px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .btn-nav:hover { background: var(--paper-warm); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-next {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: transparent;
+    padding: 10px 28px;
+    flex: 1;
+    max-width: 200px;
+  }
+  .btn-next:hover { opacity: 0.88; background: var(--ink); }
+  .btn-next:disabled { background: var(--border-strong); color: var(--ink-ghost); cursor: not-allowed; opacity: 1; }
+
+  /* ─────────── RESULT ─────────── */
+  .result-hero {
+    text-align: center;
+    padding: 36px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .result-eyebrow {
+    font-size: 12px;
+    color: var(--ink-ghost);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .result-year-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .result-year {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(64px, 18vw, 96px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .result-year-unit {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .result-season {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .result-tag {
+    display: inline-block;
+    background: var(--seal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 16px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Archetype card */
+  .archetype-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .archetype-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .archetype-icon {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    background: var(--paper-warm);
+  }
+  .archetype-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .archetype-subtitle {
+    font-size: 12px;
+    color: var(--ink-ghost);
+  }
+  .archetype-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  /* Factors */
+  .factors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .factor-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .factor-name {
+    font-size: 11px;
+    color: var(--ink-ghost);
+    margin-bottom: 10px;
+  }
+  .factor-gauge {
+    width: 48px; height: 48px;
+    margin: 0 auto 8px;
+    position: relative;
+  }
+  .factor-gauge svg { transform: rotate(-90deg); }
+  .gauge-bg { stroke: var(--paper-warm); }
+  .gauge-fill { stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+  .factor-num {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* Verdict */
+  .verdict-card {
+    background: var(--gold-light);
+    border: 1px solid rgba(184,146,42,0.2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .verdict-card::before {
+    content: '命';
+    font-family: 'Noto Serif SC', serif;
+    font-size: 120px;
+    font-weight: 700;
+    color: rgba(184,146,42,0.08);
+    position: absolute;
+    right: -12px;
+    top: -20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .verdict-label {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .verdict-text {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Tips */
+  .tips-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .tip-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .tip-label {
+    font-size: 11px;
+    color: var(--ink-ghost);
+    margin-bottom: 4px;
+  }
+  .tip-text {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* Footer buttons */
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-share {
+    display: block;
+    width: 100%;
+    background: var(--seal);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-share:hover { opacity: 0.88; }
+  .btn-retry {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 12px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-retry:hover { background: var(--paper-warm); }
+
+  /* Share toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-sm);
+    padding: 10px 20px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .page { padding: 32px 16px 60px; }
+    .factors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tips-row { grid-template-columns: 1fr; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="page">
+  <div class="container">
+
+    <!-- ───── COVER ───── -->
+    <div class="screen active" id="cover">
+      <div class="cover-seal">婚</div>
+      <h1 class="cover-title">你<span>什么时候</span>结婚？</h1>
+      <p class="cover-sub">15 道题，掐指一算<br>误差仅 ±2 年（我们假装很准）</p>
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <span class="cover-meta-num">15</span>
+          <span class="cover-meta-label">道题</span>
+        </div>
+        <div class="cover-divider"></div>
+        <div class="cover-meta-item">
+          <span class="cover-meta-num">3 分钟</span>
+          <span class="cover-meta-label">完成</span>
+        </div>
+        <div class="cover-divider"></div>
+        <div class="cover-meta-item">
+          <span class="cover-meta-num">8 种</span>
+          <span class="cover-meta-label">命格</span>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">开始算命</button>
+      <p class="cover-fine">纯属娱乐 · 结果如有雷同 · 那是缘分</p>
+    </div>
+
+    <!-- ───── QUIZ ───── -->
+    <div class="screen" id="quiz">
+      <div class="q-topbar">
+        <span class="q-count" id="qCount">1 / 15</span>
+        <div class="progress-track"><div class="progress-fill" id="progFill" style="width:6.67%"></div></div>
+        <span class="q-category" id="qCat"></span>
+      </div>
+      <div class="q-body">
+        <div class="q-text" id="qText"></div>
+        <div class="q-hint" id="qHint"></div>
+      </div>
+      <div class="options" id="opts"></div>
+      <div class="q-nav">
+        <button class="btn-nav" id="btnPrev" onclick="prev()" disabled>← 上一题</button>
+        <button class="btn-nav btn-next" id="btnNext" onclick="next()" disabled>下一题</button>
+      </div>
+    </div>
+
+    <!-- ───── RESULT ───── -->
+    <div class="screen" id="result">
+      <div class="result-hero">
+        <div class="result-eyebrow">预计婚期</div>
+        <div class="result-year-wrap">
+          <div class="result-year" id="rYear">—</div>
+          <div class="result-year-unit">年</div>
+        </div>
+        <div class="result-season" id="rSeason"></div>
+        <div class="result-tag" id="rTag"></div>
+      </div>
+
+      <div class="archetype-card" id="archetypeCard">
+        <div class="archetype-header">
+          <div class="archetype-icon" id="arcIcon"></div>
+          <div>
+            <div class="archetype-name" id="arcName"></div>
+            <div class="archetype-subtitle" id="arcSub"></div>
+          </div>
+        </div>
+        <div class="archetype-desc" id="arcDesc"></div>
+      </div>
+
+      <div class="factors-grid" id="factorsGrid"></div>
+
+      <div class="verdict-card">
+        <div class="verdict-label">命 理 解 读</div>
+        <div class="verdict-text" id="verdictText"></div>
+      </div>
+
+      <div class="tips-row" id="tipsRow"></div>
+
+      <div class="result-actions">
+        <button class="btn-share" onclick="shareResult()">复制结果，分享给朋友 →</button>
+        <button class="btn-retry" onclick="restart()">再算一次（结果不满意？）</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast">已复制，快去分享吧 ✓</div>
+
+<script>
+// ─── Questions ───────────────────────────────────────────────
+const questions = [
+  {
+    cat: '感情现状',
+    text: '你现在的感情状态是？',
+    hint: '诚实回答，系统已关闭测谎仪',
+    opts: [
+      { t: '单身，并且享受单身', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '单身，但在积极寻找中', s: { love:1, will:1, eco:0, press:0, time:1 } },
+      { t: '恋爱中，感觉还挺好的', s: { love:3, will:2, eco:0, press:0, time:0 } },
+      { t: '恋爱中，但……算了不说了', s: { love:1, will:0, eco:0, press:0, time:1 } },
+      { t: '已经在谈婚论嫁了', s: { love:4, will:3, eco:0, press:0, time:-1 } },
+    ]
+  },
+  {
+    cat: '感情现状',
+    text: '你上一段恋爱结束距今多久？',
+    hint: '如果从未恋爱过，选最后一个',
+    opts: [
+      { t: '正在进行中，没有"上一段"', s: { love:2, will:1, eco:0, press:0, time:0 } },
+      { t: '半年以内，伤还没好透', s: { love:0, will:0, eco:0, press:0, time:1 } },
+      { t: '一两年，已经基本释怀了', s: { love:1, will:1, eco:0, press:0, time:1 } },
+      { t: '三年以上，什么感情？能吃吗？', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '从来没谈过，我是一张白纸', s: { love:0, will:0, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '结婚意愿',
+    text: '你对"结婚"这件事的真实态度？',
+    hint: '选最接近你内心想法的那个',
+    opts: [
+      { t: '必须结！不结婚人生不完整', s: { love:0, will:3, eco:0, press:0, time:-1 } },
+      { t: '想结，但不着急，顺其自然', s: { love:0, will:2, eco:0, press:0, time:1 } },
+      { t: '无所谓，遇到合适的就结吧', s: { love:0, will:1, eco:0, press:0, time:1 } },
+      { t: '不太想，除非那个人非常非常对', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '坚决不婚，让我打 4B 就完事了', s: { love:0, will:-1, eco:0, press:0, time:4 } },
+    ]
+  },
+  {
+    cat: '外部压力',
+    text: '你父母催婚的强度是几级？',
+    hint: '客观描述，不用保护他们形象',
+    opts: [
+      { t: '每周至少轰炸一次，含相亲安排', s: { love:0, will:0, eco:0, press:3, time:-1 } },
+      { t: '逢年过节必问，平时还好', s: { love:0, will:0, eco:0, press:2, time:0 } },
+      { t: '偶尔提一提，总体尊重我', s: { love:0, will:0, eco:0, press:1, time:0 } },
+      { t: '他们根本不管这件事', s: { love:0, will:0, eco:0, press:0, time:1 } },
+      { t: '我父母还没我自己着急呢', s: { love:0, will:1, eco:0, press:-1, time:-1 } },
+    ]
+  },
+  {
+    cat: '结婚意愿',
+    text: '你上次参加婚礼/婚宴是什么感受？',
+    hint: '回忆一下那个酒席现场',
+    opts: [
+      { t: '超级感动，当场就想结婚了', s: { love:0, will:2, eco:0, press:0, time:-1 } },
+      { t: '替他们高兴，自己也挺期待的', s: { love:0, will:1, eco:0, press:0, time:0 } },
+      { t: '随礼好心疼，但祝福是真的', s: { love:0, will:0, eco:-1, press:0, time:1 } },
+      { t: '已经麻木了，感觉只是一顿饭', s: { love:0, will:0, eco:0, press:0, time:1 } },
+      { t: '看完更坚定不婚了', s: { love:0, will:-1, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '经济条件',
+    text: '你现在的经济状况怎么样？',
+    hint: '大致区间就行，不用精确到元',
+    opts: [
+      { t: '财务自由，不差这点婚礼钱', s: { love:0, will:0, eco:3, press:0, time:-1 } },
+      { t: '收入稳定，结婚够用了', s: { love:0, will:0, eco:2, press:0, time:0 } },
+      { t: '收入一般，还需要再攒攒', s: { love:0, will:0, eco:1, press:0, time:1 } },
+      { t: '刚工作/在读，经济还不独立', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '很紧张，结什么婚，先吃饭', s: { love:0, will:0, eco:-1, press:0, time:3 } },
+    ]
+  },
+  {
+    cat: '性格倾向',
+    text: '你最在意对象的哪个条件？',
+    hint: '只选最重要的那一个',
+    opts: [
+      { t: '性格合得来，聊得下去就行', s: { love:0, will:2, eco:0, press:0, time:0 } },
+      { t: '经济条件要好，要有安全感', s: { love:0, will:0, eco:1, press:0, time:1 } },
+      { t: '颜值，我是肤浅的人我直说', s: { love:1, will:0, eco:0, press:0, time:1 } },
+      { t: '三观一致，能共同成长', s: { love:0, will:2, eco:0, press:0, time:0 } },
+      { t: '条件太多了，所以一直没结成', s: { love:0, will:-1, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '社交环境',
+    text: '你身边已婚的朋友占多少？',
+    hint: '感受一下你的社交环境',
+    opts: [
+      { t: '大多数都结了，我是稀缺物种', s: { love:0, will:0, eco:0, press:2, time:-1 } },
+      { t: '大概一半一半，正常水位', s: { love:0, will:0, eco:0, press:1, time:0 } },
+      { t: '大家都还单着，同病相怜', s: { love:0, will:0, eco:0, press:0, time:1 } },
+      { t: '我朋友圈高知，不婚率奇高', s: { love:0, will:-1, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '结婚意愿',
+    text: '你有没有认真幻想过自己的婚礼？',
+    hint: '脑内小剧场上映过几次？',
+    opts: [
+      { t: '幻想过很多次，场地礼服都想好了', s: { love:0, will:3, eco:0, press:0, time:-1 } },
+      { t: '偶尔会想，但没认真规划过', s: { love:0, will:1, eco:0, press:0, time:0 } },
+      { t: '没有，脑子里没开发这个区域', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '想过，然后打了个寒战', s: { love:0, will:-1, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '性格倾向',
+    text: '你对"搭伙过日子"式的婚姻接受吗？',
+    hint: '激情褪去后，你能接受平淡吗',
+    opts: [
+      { t: '完全接受，婚姻本来就是这样', s: { love:0, will:2, eco:0, press:0, time:-1 } },
+      { t: '勉强接受，但偶尔要有新鲜感', s: { love:0, will:1, eco:0, press:0, time:0 } },
+      { t: '我宁愿不婚也不将就', s: { love:0, will:-1, eco:0, press:0, time:2 } },
+      { t: '这问题让我很不安，跳过', s: { love:0, will:0, eco:0, press:0, time:1 } },
+    ]
+  },
+  {
+    cat: '经济条件',
+    text: '你现在的居住状态是？',
+    hint: '居住状态和婚期相关性极强（玄学）',
+    opts: [
+      { t: '自己有房，就等人来住了', s: { love:0, will:0, eco:3, press:0, time:-1 } },
+      { t: '租房独居，稳定，自由自在', s: { love:0, will:0, eco:1, press:0, time:0 } },
+      { t: '和父母住，相亲对象见过我家就跑', s: { love:0, will:0, eco:0, press:2, time:1 } },
+      { t: '和朋友合租，日子挺好的', s: { love:0, will:0, eco:0, press:0, time:1 } },
+      { t: '宿舍/集体住宿，什么是婚？', s: { love:0, will:0, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '感情现状',
+    text: '最近认识新对象/相亲是什么时候？',
+    hint: '主动出击和被动等待是两条路',
+    opts: [
+      { t: '最近一个月以内', s: { love:2, will:0, eco:0, press:0, time:-1 } },
+      { t: '半年以内', s: { love:1, will:0, eco:0, press:0, time:0 } },
+      { t: '一年以上了', s: { love:0, will:0, eco:0, press:0, time:1 } },
+      { t: '从来没相过亲，也不打算', s: { love:0, will:-1, eco:0, press:0, time:2 } },
+      { t: '有对象，不需要这一步', s: { love:3, will:0, eco:0, press:0, time:-1 } },
+    ]
+  },
+  {
+    cat: '自我诊断',
+    text: '你觉得自己现在最大的问题是？',
+    hint: '自我诊断时间，勇敢一点',
+    opts: [
+      { t: '太忙了，没时间谈恋爱', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '标准太高，遇不到合适的', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '不够主动，等天上掉人', s: { love:0, will:1, eco:0, press:0, time:1 } },
+      { t: '内心没准备好承担婚姻责任', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '没什么问题，顺其自然就好', s: { love:0, will:1, eco:0, press:0, time:0 } },
+    ]
+  },
+  {
+    cat: '结婚意愿',
+    text: '现在有人向你求婚，你的第一反应？',
+    hint: '本能反应，不要想太多',
+    opts: [
+      { t: '当然答应！等这天好久了', s: { love:0, will:3, eco:0, press:0, time:-2 } },
+      { t: '答应，但先谈好很多细节', s: { love:0, will:2, eco:0, press:0, time:-1 } },
+      { t: '要再考虑考虑，不着急', s: { love:0, will:1, eco:0, press:0, time:1 } },
+      { t: '先查对方资产证明和家庭情况', s: { love:0, will:0, eco:1, press:0, time:0 } },
+      { t: '礼貌拒绝，我还没准备好', s: { love:0, will:0, eco:0, press:0, time:2 } },
+    ]
+  },
+  {
+    cat: '玄学压轴',
+    text: '你觉得自己会在几岁左右结婚？',
+    hint: '你内心的真实预期（权重最高）',
+    opts: [
+      { t: '28 岁以前，按时完成人生任务', s: { love:0, will:0, eco:0, press:0, time:-3 } },
+      { t: '28—32 岁，正常节奏', s: { love:0, will:0, eco:0, press:0, time:0 } },
+      { t: '32—35 岁，晚一点没关系', s: { love:0, will:0, eco:0, press:0, time:2 } },
+      { t: '35 岁以后，活得明白再说', s: { love:0, will:0, eco:0, press:0, time:4 } },
+      { t: '不知道，可能不会结', s: { love:0, will:-1, eco:0, press:0, time:6 } },
+    ]
+  },
+];
+
+// ─── Archetypes ───────────────────────────────────────────────
+const archetypes = [
+  {
+    id: 'fast',
+    tag: '早婚选手',
+    icon: '🌸',
+    name: '雷厉风行型',
+    sub: '认准了就冲，不拖泥带水',
+    desc: '你对婚姻有清醒的认知，也有足够的行动力。别人还在纠结要不要开始谈，你已经在订婚宴场地了。效率是你的优势，但偶尔也记得给感情留一点呼吸的空间。',
+    verdict: '命理显示，你婚期将至。你的星盘上写着"速战速决"四个字，遇到对的人不会犹豫。周围人还没反应过来，你的婚宴请柬已经发出去了。建议现在就背一背誓词，别到时候磕巴。',
+    tip1: { label: '最大助力', text: '你对婚姻的清晰认知和行动力' },
+    tip2: { label: '注意一点', text: '速度快，但别跳过"真正了解对方"这一步' },
+  },
+  {
+    id: 'normal',
+    tag: '正常节奏',
+    icon: '☕',
+    name: '稳步推进型',
+    sub: '不急不慢，水到渠成',
+    desc: '你不会为了结婚而结婚，也不会无谓地拖延。感情成熟一点再推进，经济稳定一点再考虑，这种节奏其实挺健康的——只是催婚的亲戚可能等不了这么久。',
+    verdict: '命格平稳，婚期合理。你是那种"一切准备好了自然就发生了"的人。不焦虑，不将就，偶尔会被七大姑八大姨催得想掀桌，但内心其实很清楚自己要什么。',
+    tip1: { label: '最大助力', text: '心态稳，不被外界干扰' },
+    tip2: { label: '注意一点', text: '别把"顺其自然"变成被动等待' },
+  },
+  {
+    id: 'late',
+    tag: '慢热型',
+    icon: '🌙',
+    name: '慢热考量型',
+    sub: '想清楚了再走，不慌',
+    desc: '你需要更长的时间来确认一段关系，这没什么不好。你的每一步都是认真考量过的，结了也会是认真的婚。只是你得做好心理准备，三十岁生日那顿饭可能会有点吵。',
+    verdict: '命盘显示，你是个需要充分准备的人。婚姻对你来说是一件大事，所以你不允许自己草率。这很好，真的。只是"充分准备"和"无限推迟"之间有一条线，建议你偶尔想想那条线在哪里。',
+    tip1: { label: '最大助力', text: '对婚姻的认真态度，不凑合' },
+    tip2: { label: '注意一点', text: '慢热没问题，但要有一个启动信号' },
+  },
+  {
+    id: 'late2',
+    tag: '大器晚成',
+    icon: '🍷',
+    name: '自洽独行型',
+    sub: '活得明白，不需要外力推动',
+    desc: '你对现在的生活有相当程度的满足感，婚姻不是你的人生答卷上的必填项。晚一点，不代表不好，有时候更晚的相遇才更稳。只是，偶尔也可以对"可能性"多留一道门缝。',
+    verdict: '命格独立，自成一派。你不是没有感情需求，只是门槛比较高，阶段也比较长。你的婚期表面上看很晚，但其实是你自己选择的节奏——只要不是用"顺其自然"包装的逃避，都很好。',
+    tip1: { label: '最大助力', text: '高度的自我认知和生活自主性' },
+    tip2: { label: '注意一点', text: '区分"我不想"和"我有点怕"' },
+  },
+  {
+    id: 'uncertain',
+    tag: '迷茫待定',
+    icon: '🌫️',
+    name: '边走边看型',
+    sub: '还没想清楚，但在想了',
+    desc: '你对婚姻的态度有点模糊，不是不想，但也没到迫切的程度。可能是最近太忙，可能是还没遇到让你"啊，就是这个了"的人。这很正常，但建议给自己一个方向，哪怕只是大概的。',
+    verdict: '命盘信号混乱，测算系统正在缓冲中……你的婚期数字是算出来了，但置信区间比较宽。主要原因是你自己也不太清楚你要什么。好消息是：想清楚了，时间线会自动更新。',
+    tip1: { label: '当下关键', text: '先想清楚自己要不要，再考虑找谁' },
+    tip2: { label: '注意一点', text: '迷茫可以，但别用忙来回避思考' },
+  },
+  {
+    id: 'economic',
+    tag: '务实主义',
+    icon: '💼',
+    name: '务实考量型',
+    sub: '钱到位了，一切都好谈',
+    desc: '你对婚姻的判断有相当强的经济理性。不是拜金，是清醒——你知道爱情是必要条件，但物质基础也是。等你的财务数字好看了，婚期会自然而然地清晰起来。',
+    verdict: '命格务实，婚期与钱包高度相关。根据测算，你的婚期曲线和你的存款曲线高度重合。建议现在开始好好搞钱，不是为了结婚，是为了在结婚这件事上有底气说"我们可以"。',
+    tip1: { label: '最大助力', text: '清醒的经济判断，不盲目冲动' },
+    tip2: { label: '注意一点', text: '别让"条件不够"成为永远的挡箭牌' },
+  },
+  {
+    id: 'pressure',
+    tag: '外力驱动',
+    icon: '🔔',
+    name: '被催婚的人',
+    sub: '外部压力过大，内心暗自动摇',
+    desc: '你周围催婚的声音很大，大到你有时候自己也会怀疑"是不是真的该结了"。但注意：这是你的婚，不是他们的。催婚的人不会替你过日子，所以婚期最终还是得你自己来定。',
+    verdict: '命盘上有大量来自外部的"噪音"。你父母的焦虑、七大姑的碎嘴、同学群里的婚宴红包，这些都在推着你往前走。外力是外力，内力才是内力。建议把耳机戴上，先问问自己。',
+    tip1: { label: '最大助力', text: '感受到压力说明你还没完全放弃' },
+    tip2: { label: '注意一点', text: '为了让别人闭嘴而结婚，之后更吵' },
+  },
+  {
+    id: 'nobang',
+    tag: '不婚倾向',
+    icon: '🌵',
+    name: '独立自由型',
+    sub: '不排斥，但也不需要',
+    desc: '你对婚姻的需求感比较低，这不是什么问题。你有自己的生活节奏，有自己的满足感来源，婚姻对你来说是可选项，不是必选项。如果有一天遇到了让你改变想法的人，那也挺好的。',
+    verdict: '命格自足，婚期随缘。算命先生摇了摇签，说你的婚期卦象有点"缥缈"——不是不会结，是不需要靠结婚来完成什么。这很自洽。只要是你自己选的，晚结早结不结都是好命格。',
+    tip1: { label: '最大助力', text: '高度的自我独立性和生活满足感' },
+    tip2: { label: '一个问题', text: '这是你真实的选择，还是一种保护自己的方式？' },
+  },
+];
+
+// ─── State ───────────────────────────────────────────────────
+const TOTAL = questions.length;
+let answers = new Array(TOTAL).fill(null);
+let cur = 0;
+
+// ─── Nav ─────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() { show('quiz'); renderQ(0); }
+
+function renderQ(i) {
+  cur = i;
+  const q = questions[i];
+  document.getElementById('qCount').textContent = (i+1) + ' / ' + TOTAL;
+  document.getElementById('progFill').style.width = ((i+1)/TOTAL*100) + '%';
+  document.getElementById('qCat').textContent = q.cat;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qHint').textContent = q.hint;
+  const optsEl = document.getElementById('opts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((o, j) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[i] === j ? ' selected' : '');
+    btn.textContent = o.t;
+    btn.onclick = () => pick(j);
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('btnPrev').disabled = i === 0;
+  document.getElementById('btnNext').disabled = answers[i] === null;
+  document.getElementById('btnNext').textContent = i === TOTAL-1 ? '算命！✨' : '下一题';
+}
+
+function pick(j) {
+  answers[cur] = j;
+  document.querySelectorAll('.opt').forEach((b,k) => b.classList.toggle('selected', k===j));
+  document.getElementById('btnNext').disabled = false;
+}
+
+function next() {
+  if (cur === TOTAL-1) { calcResult(); return; }
+  renderQ(cur+1);
+}
+function prev() { if (cur>0) renderQ(cur-1); }
+
+// ─── Calculation ─────────────────────────────────────────────
+function calcResult() {
+  let love=0, will=0, eco=0, press=0, time=0;
+  answers.forEach((a,i) => {
+    if (a===null) return;
+    const s = questions[i].opts[a].s;
+    love += s.love; will += s.will; eco += s.eco; press += s.press; time += s.time;
+  });
+
+  // Base delay from now (2026)
+  let delay = 4;
+  delay += time * 0.38;
+  delay -= love * 0.28;
+  delay -= will * 0.22;
+  delay -= eco * 0.18;
+  delay -= press * 0.08;
+  delay = Math.max(0.5, Math.min(delay, 14));
+
+  const year = 2026 + Math.round(delay);
+  const seasons = ['春天（3—5月）', '夏天（6—8月）', '秋天（9—11月）', '冬天（12—翌年2月）'];
+  const season = seasons[Math.floor(Math.random()*4)];
+
+  // Pcts for gauges
+  const loveP = Math.min(100, Math.max(0, Math.round((love/12)*100)));
+  const willP = Math.min(100, Math.max(0, Math.round(((will+4)/16)*100)));
+  const ecoP  = Math.min(100, Math.max(0, Math.round(((eco+2)/10)*100)));
+
+  // Pick archetype
+  let arc;
+  if (delay <= 1.5) arc = archetypes[0];
+  else if (will < 0 || (will <= 0 && time >= 5)) arc = archetypes[7];
+  else if (delay <= 3 && will >= 4) arc = archetypes[0];
+  else if (eco >= 3 && will < 2) arc = archetypes[5];
+  else if (press >= 4) arc = archetypes[6];
+  else if (delay <= 3.5) arc = archetypes[1];
+  else if (delay <= 5.5) arc = archetypes[2];
+  else if (delay <= 8) arc = archetypes[3];
+  else if (will < 1) arc = archetypes[7];
+  else arc = archetypes[4];
+
+  renderResult(year, season, arc, loveP, willP, ecoP);
+}
+
+function renderResult(year, season, arc, loveP, willP, ecoP) {
+  document.getElementById('rYear').textContent = year;
+  document.getElementById('rSeason').textContent = season + '  ·  误差 ±2 年';
+  document.getElementById('rTag').textContent = arc.tag;
+
+  document.getElementById('arcIcon').textContent = arc.icon;
+  document.getElementById('arcName').textContent = arc.name;
+  document.getElementById('arcSub').textContent = arc.sub;
+  document.getElementById('arcDesc').textContent = arc.desc;
+
+  // Factors
+  const factorsData = [
+    { name: '脱单可能性', val: loveP, color: '#D4537E' },
+    { name: '结婚意愿', val: willP, color: '#534AB7' },
+    { name: '经济准备', val: ecoP, color: '#1D9E75' },
+  ];
+  const r=18, circ = 2*Math.PI*r;
+  document.getElementById('factorsGrid').innerHTML = factorsData.map(f => {
+    const offset = circ * (1 - f.val/100);
+    return `<div class="factor-card">
+      <div class="factor-name">${f.name}</div>
+      <div class="factor-gauge">
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <circle class="gauge-bg" cx="24" cy="24" r="${r}" fill="none" stroke-width="4"/>
+          <circle class="gauge-fill" cx="24" cy="24" r="${r}" fill="none" stroke="${f.color}" stroke-width="4"
+            stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+        </svg>
+      </div>
+      <div class="factor-num">${f.val}%</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('verdictText').textContent = arc.verdict;
+
+  document.getElementById('tipsRow').innerHTML = `
+    <div class="tip-card">
+      <div class="tip-label">${arc.tip1.label}</div>
+      <div class="tip-text">${arc.tip1.text}</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-label">${arc.tip2.label}</div>
+      <div class="tip-text">${arc.tip2.text}</div>
+    </div>`;
+
+  show('result');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  launchConfetti();
+
+  // Store share text
+  window._shareText = `【你什么时候结婚？】\n我的命格：${arc.tag} · ${arc.name}\n预计婚期：${year} 年\n${season}\n\n${arc.verdict.slice(0,60)}……\n\n👉 来测你的婚期`;
+}
+
+function restart() {
+  answers = new Array(TOTAL).fill(null);
+  cur = 0;
+  show('cover');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Share ───────────────────────────────────────────────────
+function shareResult() {
+  const text = window._shareText || '来测测你什么时候结婚！';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast());
+  } else {
+    const el = document.createElement('textarea');
+    el.value = text; el.style.position='fixed'; el.style.opacity='0';
+    document.body.appendChild(el); el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    showToast();
+  }
+}
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── Confetti ─────────────────────────────────────────────────
+function launchConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#c94040','#b8922a','#534AB7','#1D9E75','#D4537E'];
+  const bits = Array.from({length:80}, () => ({
+    x: Math.random()*canvas.width,
+    y: -10 - Math.random()*80,
+    w: 6 + Math.random()*6,
+    h: 3 + Math.random()*3,
+    rot: Math.random()*360,
+    vx: (Math.random()-0.5)*3,
+    vy: 2 + Math.random()*3,
+    vr: (Math.random()-0.5)*8,
+    col: colors[Math.floor(Math.random()*colors.length)],
+    opacity: 0.85+Math.random()*0.15
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    bits.forEach(b => {
+      ctx.save();
+      ctx.globalAlpha = b.opacity;
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot*Math.PI/180);
+      ctx.fillStyle = b.col;
+      ctx.fillRect(-b.w/2, -b.h/2, b.w, b.h);
+      ctx.restore();
+      b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+    });
+    frame++;
+    if (frame < 90) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
